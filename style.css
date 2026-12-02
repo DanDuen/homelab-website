@@ -1,30 +1,65 @@
+/* ==========================================================================
+   Homelab Dashboard - style.css
+   Order: tokens -> base -> layout -> components -> pages -> dark mode
+   Mobile-first: the base rules are for phones; min-width queries add
+   desktop touches. (Old version was desktop-first with max-width queries.)
+   ========================================================================== */
+
+
+/* ---------- 1. Design tokens (custom properties) ---------- */
+/* Every color, space and radius lives here once. Change a value here and it
+   changes everywhere. Dark mode (bottom of file) only overrides the colors. */
 :root {
+    /* Colors */
     --primary-color: #1f4e79;
     --secondary-color: #2f75b5;
     --accent-color: #ff6600;
-
     --background-color: #f4f4f4;
-    --text-color: #333333;
-
     --card-background: #ffffff;
+    --text-color: #333333;
+    --muted-text-color: #666666;
     --border-color: #cccccc;
+    --link-color: #0066cc;
+
+    /* Spacing scale. rem scales with the user's browser font-size setting. */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 1rem;
+    --space-4: 1.5rem;
+    --space-5: 2.5rem;
+
+    /* Shape */
+    --radius-sm: 4px;
+    --radius-md: 10px;
+    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.1);
+    --shadow-card-hover: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+
+/* ---------- 2. Base ---------- */
+
+/* border-box makes width include padding and border. Without this, a
+   100%-wide box with padding overflows its parent, which is a classic
+   source of horizontal scrolling on phones. */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
 
 body {
-    font-family: Arial, Helvetica, sans-serif;
+    margin: 0;
+    /* Pairs with "flex: 1" on .container: the page is at least a screen
+       tall and the footer sits at the bottom on short pages. */
+    min-height: 100vh;
+    min-height: 100dvh; /* dvh = excludes phone browser bars; ignored if unsupported */
+    display: flex;
+    flex-direction: column;
+
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.5;
     background-color: var(--background-color);
     color: var(--text-color);
-    margin: 0;
-}
-
-html, body {
-    height: 100%;
-}
-
-.container {
-    max-width: 900px;
-    margin: auto;
-    padding: 20px;
 }
 
 h1 {
@@ -42,7 +77,7 @@ h3 {
 }
 
 a {
-    color: #0066cc;
+    color: var(--link-color);
 }
 
 a:hover {
@@ -54,20 +89,46 @@ code {
     font-size: 1.1em;
     background-color: var(--background-color);
     padding: 3px 6px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
+}
+
+/* Visible keyboard focus. Browsers draw a default outline, but custom
+   backgrounds can hide it, so we set one explicitly. :focus-visible only
+   shows for keyboard users, not mouse clicks. */
+:focus-visible {
+    outline: 3px solid var(--accent-color);
+    outline-offset: 2px;
+}
+
+
+/* ---------- 3. Layout ---------- */
+
+.container {
+    width: 100%;
+    max-width: 900px;
+    /* margin-inline: auto centers horizontally only. Plain "margin: auto"
+       would also center vertically inside the flex body. */
+    margin-inline: auto;
+    padding: var(--space-3);
+    flex: 1; /* grow to fill leftover height, which pushes the footer down */
 }
 
 nav {
     background-color: var(--primary-color);
-    padding: 10px;
-    text-align: center;
+    padding: var(--space-3);
+    /* flex + wrap: links sit in a row and wrap onto more lines on a
+       narrow phone instead of overflowing. */
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-2) var(--space-4); /* row-gap column-gap */
 }
 
 nav a {
     color: white;
     text-decoration: none;
-    margin: 0 15px;
-    font-size: 18px;
+    font-size: 1.1rem;
 }
 
 nav a:hover {
@@ -75,345 +136,200 @@ nav a:hover {
 }
 
 footer {
-    margin-top: 40px;
-    padding: 20px;
+    margin-top: var(--space-5);
+    padding: var(--space-4);
     text-align: center;
-    font-size: 14px;
-    color: #666;
+    font-size: 0.9rem;
+    color: var(--muted-text-color);
 }
 
+
+/* ---------- 4. Components ---------- */
+
+/* Card grid (links page).
+   auto-fill + minmax: "fit as many columns of at least 250px as possible,
+   share the leftover space equally". The min() stops a single column from
+   ever being wider than a very small screen. */
 .card-container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+    gap: var(--space-4);
 }
 
 .card {
-    /* Layout */
-    flex: 1 1 250px;
-    padding: 20px;
     display: flex;
     flex-direction: column;
+    padding: var(--space-4);
 
-    /* Appearance */
-    background: var(--background-color);
+    background: var(--card-background);
     border: 1px solid var(--border-color);
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    transition: 0.2s;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    /* Name the properties instead of "all" so only these animate. */
+    transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    box-shadow: var(--shadow-card-hover);
 }
 
+/* Button-style link pinned to the bottom of the card. margin-top: auto
+   soaks up the free space so buttons line up across cards of any height. */
 .card a {
     margin-top: auto;
+    align-self: flex-start;
     display: inline-block;
-    text-decoration: none;
+    padding: 10px 16px;
 
     background-color: var(--secondary-color);
-    color: var(--card-background);
-
-    padding: 10px 16px;
+    color: white;
+    text-decoration: none;
     border-radius: 6px;
-
-    align-self: flex-start;
 }
 
 .card a:hover {
     background-color: var(--primary-color);
-    color: var(--card-background);
+    color: white;
 }
 
-.dashboard {
-    display: grid;
-    grid-template-columns: 3fr 1fr;
-    grid-template-rows: auto auto 1fr;
-    gap: 1px;
-    height: calc(100vh - 70px);
-}
+/* Generic content box (clock, weather, ...). */
+.widget {
+    margin-bottom: var(--space-3);
+    padding: var(--space-3);
 
-.dashboard-container {
-    height: calc(100vh - 60px);
-    width: 100%;
-    padding: 1px;
-    box-sizing: border-box;
-}
-
-.widget{
     background: var(--card-background);
     border: 1px solid var(--border-color);
-    border-radius: 1px;
-    padding: 5px;
-
-    height: 100%;
-    box-sizing: border-box;
+    border-radius: var(--radius-md);
 }
 
 .widget h2 {
     margin-top: 0;
-    margin-bottom: 1px;
     color: var(--primary-color);
     border-bottom: 2px solid var(--border-color);
-    padding-bottom: 1px;
+    padding-bottom: var(--space-1);
 }
 
+.theme-toggle {
+    background: none;
+    border: 1px solid white;
+    color: white;
+    border-radius: 20px;
+    padding: var(--space-1) var(--space-3);
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.theme-toggle:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+}
+
+
+/* ---------- 5. Weather page ---------- */
+
 .clock-display {
+    margin: var(--space-1) 0;
     font-size: 2rem;
     font-weight: bold;
     text-align: center;
-    margin: 1px 0;
 }
 
 .date-display {
-    font-size: 1.3rem;
+    margin: 0;
+    font-size: 1.2rem;
     text-align: center;
-    margin-bottom: 1px;
-}
-
-.calendar-header {
-    text-align: center;
-    font-weight: bold;
-    color: var(--primary-color);
-    margin-bottom: 1px;
-}
-
-.week-agenda {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-}
-
-.day-row {
-    display: flex;
-    gap: 1px;
-    padding: 1px;
-    border-radius: 1px;
-    border: 1px solid var(--border-color);
-}
-
-.day-row.today {
-    background-color: var(--secondary-color);
-    color: white;
-    font-weight: bold;
-    border-color: var(--secondary-color);
-}
-
-.day-label {
-    width: 130px;
-    flex-shrink: 0;
-    font-weight: bold;
-}
-
-.day-events {
-    flex: 1;
-}
-
-.no-events {
-    opacity: 0.6;
-    font-style: italic;
-}
-
-.quotes-widget {
-    grid-column: 1;
-    grid-row: 1;
-    overflow-y: auto;
-}
-
-.time-widget {
-    grid-column: 2;
-    grid-row: 1;
-}
-
-.calendar-widget {
-    grid-column: 1;
-    grid-row: 2 / 4;
-    overflow-y: auto;
-}
-
-.weather-widget {
-    grid-column: 2;
-    grid-row: 2;
-}
-
-.projects-widget {
-    grid-column: 2;
-    grid-row: 3;
-}
-
-.calendar-event {
-    background-color: var(--secondary-color);
-    color: white;
-
-    border-radius: 1px;
-
-    padding: 1px 2px;
-
-    margin-top: 1px;
-
-    font-size: 0.8rem;
-
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.event {
-    margin-top: 5px;
-    padding: 4px;
-    border-radius: 5px;
-    background: rgba(0, 0, 0, 0.08);
-    font-size: 0.8rem;
-}
-
-.event-time {
-    font-weight: bold;
-}
-
-.event-title {
-    overflow-wrap: break-word;
-}
-
-.weather-display {
-    display: flex;
-    justify-content: space-around;
-    gap: 10px;
-}
-
-.weather-day {
-    text-align: center;
-    flex: 1;
-}
-
-.weather-label {
-    font-weight: bold;
-    color: var(--primary-color);
-    margin-bottom: 5px;
-}
-
-.weather-icon {
-    font-size: 2.5rem;
-}
-
-.weather-desc {
-    font-size: 0.85rem;
-    margin: 5px 0;
-}
-
-.weather-temps {
-    font-size: 1.1rem;
-}
-
-.weather-high {
-    font-weight: bold;
-    margin-right: 8px;
-}
-
-.weather-low {
-    color: #666;
-}
-
-/* ----------------------------------------
-   Responsive layout for phone/tablet
-   ---------------------------------------- */
-
-@media (max-width: 900px) {
-
-    .dashboard {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto;
-        height: auto;
-    }
-
-    .dashboard-container {
-        height: auto;
-        overflow-y: auto;
-    }
-
-    .quotes-widget,
-    .time-widget,
-    .calendar-widget,
-    .weather-widget,
-    .chores-widget {
-        grid-column: 1;
-        grid-row: auto;
-    }
-
-    .calendar-widget {
-        overflow-y: visible;
-        max-height: 400px;
-        overflow-y: auto;
-    }
-
-    .clock-display {
-        font-size: 2rem;
-    }
-
-    .day-label {
-        width: 90px;
-        font-size: 0.9rem;
-    }
-
-}
-
-@media (max-width: 480px) {
-
-    .day-row {
-        flex-direction: column;
-        gap: 4px;
-    }
-
-    .day-label {
-        width: auto;
-    }
-
-    .weather-display {
-        flex-direction: column;
-        gap: 15px;
-    }
-
 }
 
 .weather-location {
-    text-align: center;
+    margin-bottom: var(--space-2);
     font-size: 0.9rem;
-    color: #666;
-    margin-bottom: 10px;
+    text-align: center;
+    color: var(--muted-text-color);
+}
+
+/* Current conditions: one centered stack. */
+.weather-display {
+    text-align: center;
+}
+
+.weather-icon {
+    font-size: 4rem;
+    line-height: 1; /* emoji have extra line spacing by default */
+}
+
+.weather-temp {
+    font-size: 3rem;
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+.weather-desc {
+    font-size: 1.1rem;
+}
+
+.weather-temps {
+    margin-top: var(--space-1);
 }
 
 .weather-rain {
-    font-size: 0.9rem;
-    margin-top: 4px;
+    margin-top: var(--space-1);
     color: var(--secondary-color);
 }
 
-.quote-display {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+/* 7-day forecast.
+   auto-fit + minmax(100px, 1fr): as many columns of at least 100px as fit.
+   Phone: 2 per row. Desktop: all 7 in one row. No media query needed. */
+.forecast-display {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: var(--space-2);
+}
+
+.forecast-day {
+    padding: var(--space-2);
     text-align: center;
-    padding: 10px;
+    background: var(--background-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
 }
 
-.quote-text {
-    font-size: 1.2rem;
-    font-style: italic;
-    color: var(--text-color);
-    margin-bottom: 1px;
-}
-
-.quote-author {
-    font-size: 1rem;
+.forecast-label {
     font-weight: bold;
+    color: var(--primary-color);
+}
+
+.forecast-icon {
+    font-size: 2rem;
+    line-height: 1.2;
+}
+
+.forecast-desc {
+    /* Reserve two lines so tiles with long descriptions
+       don't make their neighbours' temperatures misalign. */
+    min-height: 2.4em;
+    font-size: 0.8rem;
+}
+
+.forecast-temps {
+    font-weight: bold;
+}
+
+.forecast-rain {
+    font-size: 0.85rem;
     color: var(--secondary-color);
 }
+
+
+/* ---------- 6. Projects (Kanban) page ---------- */
+/* TODO (Milestone 5): this 5-column grid is too wide for phones.
+   Revisit when projects.html is rebuilt. */
 
 .add-card-form {
     display: flex;
-    gap: 8px;
-    margin: 15px 0;
     flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-3) 0;
 }
 
 .add-card-form input {
@@ -421,19 +337,19 @@ footer {
     min-width: 150px;
     padding: 6px;
     border: 1px solid var(--border-color);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
 }
 
 .add-card-form select {
     padding: 6px;
     border: 1px solid var(--border-color);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
 }
 
 .add-card-form button {
     padding: 6px 14px;
     border: none;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     background: var(--secondary-color);
     color: white;
     cursor: pointer;
@@ -446,7 +362,7 @@ footer {
 .kanban-grid {
     display: grid;
     grid-template-columns: 120px repeat(4, 1fr);
-    gap: 8px;
+    gap: var(--space-2);
     margin-top: 10px;
 }
 
@@ -456,55 +372,61 @@ footer {
 
 .kanban-col-header,
 .kanban-row-header {
-    font-weight: bold;
-    color: var(--primary-color);
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 6px;
+    font-weight: bold;
+    color: var(--primary-color);
 }
 
 .kanban-cell {
-    background: var(--background-color);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 8px;
-    min-height: 120px;
     display: flex;
     flex-direction: column;
     gap: 6px;
+    min-height: 120px;
+    padding: var(--space-2);
+    background: var(--background-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
 }
 
 .kanban-card {
-    background: var(--card-background);
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
-    padding: 8px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    cursor: grab;
+    padding: var(--space-2);
     font-size: 0.9rem;
+    background: var(--card-background);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    cursor: grab;
 }
 
 .kanban-card:active {
     cursor: grabbing;
 }
 
+/* Class SortableJS adds to the card while it is being dragged. */
+.kanban-card-ghost {
+    opacity: 0.4;
+    background: var(--secondary-color);
+}
+
 .card-buttons {
     display: flex;
-    gap: 4px;
+    gap: var(--space-1);
 }
 
 .delete-btn,
 .archive-btn,
 .restore-btn {
+    padding: 0 var(--space-1);
     background: none;
     border: none;
-    color: #999;
-    cursor: pointer;
+    color: var(--muted-text-color);
     font-size: 0.9rem;
-    padding: 0 4px;
+    cursor: pointer;
 }
 
 .delete-btn:hover {
@@ -522,11 +444,11 @@ footer {
     display: flex;
     align-items: center;
     gap: 10px;
+    padding: var(--space-2);
+    font-size: 0.9rem;
     background: var(--card-background);
     border: 1px solid var(--border-color);
     border-radius: 6px;
-    padding: 8px;
-    font-size: 0.9rem;
 }
 
 .archive-item span:first-child {
@@ -534,11 +456,98 @@ footer {
 }
 
 .archive-tag {
+    padding: 2px 8px;
     font-size: 0.75rem;
     background: var(--secondary-color);
     color: white;
-    padding: 2px 8px;
     border-radius: 10px;
+}
+
+
+/* ---------- 7. Desktop touches ---------- */
+/* Mobile-first: the rules above are the phone layout. This only adds
+   roominess when the screen is at least 600px wide. */
+@media (min-width: 600px) {
+    .container {
+        padding: var(--space-4);
+    }
+
+    .clock-display {
+        font-size: 2.5rem;
+    }
+}
+
+/* Respect the OS "reduce motion" setting. */
+@media (prefers-reduced-motion: reduce) {
+    .card {
+        transition: none;
+    }
+
+    .card:hover {
+        transform: none;
+    }
+}
+
+
+/* ---------- 8. Dark mode ---------- */
+/* Only the color tokens change; every rule above already uses them.
+   The values appear twice because CSS can't share a block between a
+   selector and a media query:
+     1) [data-theme="dark"] : the user clicked the toggle
+     2) the media query     : no saved choice, follow the OS setting */
+:root[data-theme="dark"] {
+    --primary-color: #4a90d9;
+    --secondary-color: #5aa3e8;
+    --accent-color: #ff8533;
+    --background-color: #1a1a1a;
+    --card-background: #2a2a2a;
+    --text-color: #e0e0e0;
+    --muted-text-color: #a8a8a8;
+    --border-color: #444444;
+    --link-color: #6db3f2;
+    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.5);
+    --shadow-card-hover: 0 6px 16px rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        --primary-color: #4a90d9;
+        --secondary-color: #5aa3e8;
+        --accent-color: #ff8533;
+        --background-color: #1a1a1a;
+        --card-background: #2a2a2a;
+        --text-color: #e0e0e0;
+        --muted-text-color: #a8a8a8;
+        --border-color: #444444;
+        --link-color: #6db3f2;
+        --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.5);
+        --shadow-card-hover: 0 6px 16px rgba(0, 0, 0, 0.6);
+    }
+}
+
+
+/* ---------- 9. VERIFY BEFORE KEEPING ---------- */
+/* Left over from the old dashboard. Delete a rule if the PowerShell check
+   (see chat) shows no .html page uses its class. */
+
+.quote-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+    text-align: center;
+}
+
+.quote-text {
+    margin-bottom: 1px;
+    font-size: 1.2rem;
+    font-style: italic;
+}
+
+.quote-author {
+    font-size: 1rem;
+    font-weight: bold;
+    color: var(--secondary-color);
 }
 
 .project-group {
@@ -550,54 +559,14 @@ footer {
 }
 
 .project-group-label {
+    margin-bottom: var(--space-1);
     font-size: 0.8rem;
     font-weight: bold;
     text-transform: uppercase;
     color: var(--secondary-color);
-    margin-bottom: 4px;
 }
 
-/* Dark mode — manual override via toggle button */
-:root[data-theme="dark"] {
-    --primary-color: #4a90d9;
-    --secondary-color: #5aa3e8;
-    --accent-color: #ff8533;
-    --background-color: #1a1a1a;
-    --text-color: #e0e0e0;
-    --card-background: #2a2a2a;
-    --border-color: #444444;
-}
-
-/* Dark mode — automatic, only when no manual choice has been saved */
-@media (prefers-color-scheme: dark) {
-    :root:not([data-theme]) {
-        --primary-color: #4a90d9;
-        --secondary-color: #5aa3e8;
-        --accent-color: #ff8533;
-        --background-color: #1a1a1a;
-        --text-color: #e0e0e0;
-        --card-background: #2a2a2a;
-        --border-color: #444444;
-    }
-}
-
-.theme-toggle {
-    background: none;
-    border: 1px solid white;
-    color: white;
-    border-radius: 20px;
-    padding: 4px 14px;
-    font-size: 14px;
-    cursor: pointer;
-    margin-left: 15px;
-}
-
-.theme-toggle:hover {
-    background: rgba(255, 255, 255, 0.15);
-    color: white;
-}
-
-.kanban-card-ghost {
-    opacity: 0.4;
-    background: var(--secondary-color);
+.no-events {
+    opacity: 0.6;
+    font-style: italic;
 }
