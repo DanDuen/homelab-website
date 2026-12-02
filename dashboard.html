@@ -11,43 +11,59 @@
         }
     })();
     </script>
-    <title>Weather Information</title>
+    <title>Dashboard</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <div id="navbar-placeholder"></div>
 
-    <div class="dashboard">
+    <main class="container">
+        <h1>Dashboard</h1>
 
-    <div class="widget quotes-widget">
-        <!-- <h2>Quotes</h2> -->
-        <div id="quote-display" class="quote-display">Loading...</div>
-    </div>
+        <!-- Each panel is one independent <section>. Adding a new panel later
+             means adding one section here and one load function in JS. -->
+        <div class="dashboard">
 
-    <div class="widget time-widget">
-        <p id="date" class="date-display">Loading...</p>
-        <p id="clock" class="clock-display">Loading...</p>
-    </div>
+            <section class="widget time-widget">
+                <h2>Today</h2>
+                <p id="date" class="date-display">Loading...</p>
+                <p id="clock" class="clock-display">Loading...</p>
+            </section>
 
-    <div class="widget weather-widget">
-        <!-- <h2>Weather</h2> -->
-        <div id="weather-location" class="weather-location">Locating...</div>
-        <div id="weather" class="weather-display">Loading...</div>
-    </div>
+            <section class="widget weather-widget">
+                <h2>Weather</h2>
+                <div id="weather-location" class="weather-location">Locating...</div>
+                <div id="weather" class="weather-display">Loading...</div>
+            </section>
 
-    <div class="widget projects-widget">
-        <h2>Projects In Progress</h2>
-        <div id="projects-inprogress" class="projects-inprogress-list">Loading...</div>
-    </div>
+            <section class="widget projects-widget">
+                <h2>Projects In Progress</h2>
+                <div id="projects-inprogress">Loading...</div>
+            </section>
 
-</div>
-
-
-
-
+            <section class="widget quotes-widget">
+                <h2>Quote</h2>
+                <div id="quote-display" class="quote-display">Loading...</div>
+            </section>
+            
+            <section class="widget news-widget">
+                <h2>Tech News</h2>
+                <div class="news-sources">
+                    <div id="news-hackernews">Loading...</div>
+                    <div id="news-devto">Loading...</div>
+                </div>
+            </section>
+        </div>
+    </main>
 
     <div id="footer-placeholder"></div>
-    <script src="script.js" defer></script>
-    <script src="theme.js" defer></script>
-    <script src="layout.js" defer></script>
+
+    <!-- theme.js before layout.js: layout.js calls functions it defines.
+         No script.js here; it's the old dashboard code. -->
+<script src="theme.js" defer></script>
+<script src="layout.js" defer></script>
+<script src="cache.js" defer></script>
+<script src="weather.js" defer></script>
+<script src="dashboard.js" defer></script>
 </body>
 </html>

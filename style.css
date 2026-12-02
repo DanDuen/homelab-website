@@ -201,6 +201,7 @@ footer {
     background: var(--card-background);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
 }
 
 .widget h2 {
@@ -208,6 +209,21 @@ footer {
     color: var(--primary-color);
     border-bottom: 2px solid var(--border-color);
     padding-bottom: var(--space-1);
+    font-size: 1.15rem;
+}
+
+/* Panel grid: as many columns of at least 300px as fit (1 on phone, 2 on
+   desktop). Same auto-fit/minmax trick as the cards and forecast. */
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: var(--space-3);
+}
+
+/* .widget has a bottom margin for standalone use (the weather page). Inside
+   the grid, "gap" handles spacing, so remove it or spacing doubles. */
+.dashboard .widget {
+    margin-bottom: 0;
 }
 
 .theme-toggle {
@@ -320,6 +336,39 @@ footer {
     color: var(--secondary-color);
 }
 
+/* Headlines: dark text that reads as a list. The underline and accent color
+   appear on hover or keyboard focus, so it still looks clickable. */
+.news-item a {
+    color: var(--text-color);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.news-item a:hover,
+.news-item a:focus-visible {
+    color: var(--accent-color);
+    text-decoration: underline;
+}
+
+/* A little more room between rows. Overrides the smaller padding from before. */
+.news-item {
+    padding: var(--space-2) 0;
+}
+
+/* The divider line is for between rows, so drop it after the last one. */
+.news-item:last-child,
+.project-item:last-child {
+    border-bottom: none;
+}
+
+/* Source label ("Hacker News"): small caps-style label, not a big heading. */
+.news-widget h3 {
+    margin-bottom: var(--space-1);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--secondary-color);
+}
 
 /* ---------- 6. Projects (Kanban) page ---------- */
 /* TODO (Milestone 5): this 5-column grid is too wide for phones.
@@ -405,6 +454,28 @@ footer {
 
 .kanban-card:active {
     cursor: grabbing;
+}
+
+/* Span the full width of the dashboard grid (every column). */
+.news-widget {
+    grid-column: 1 / -1;
+}
+
+.news-item {
+    padding: var(--space-1) 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.news-meta {
+    font-size: 0.8rem;
+    color: var(--muted-text-color);
+}
+
+/* One column on a phone, side by side when each source gets at least 280px. */
+.news-sources {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: var(--space-4);
 }
 
 /* Class SortableJS adds to the card while it is being dragged. */
@@ -564,6 +635,11 @@ footer {
     font-weight: bold;
     text-transform: uppercase;
     color: var(--secondary-color);
+}
+
+.project-item {
+    padding: var(--space-1) 0;
+    border-bottom: 1px solid var(--border-color);
 }
 
 .no-events {

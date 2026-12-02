@@ -177,14 +177,18 @@ async function loadWeather(latitude, longitude) {
             () => fetchWeather(latitude, longitude)
         );
 
-        // These two lines were lost in the edit. Without them the data
-        // arrives successfully and then nothing draws it.
         renderCurrent(data);
-        renderForecast(data);
+        // The dashboard has no forecast section, so only draw it where it exists.
+        if (document.getElementById("forecast")) {
+            renderForecast(data);
+        }
     } catch (error) {
         console.error("Weather loading error:", error);
         document.getElementById("weather").textContent = "Weather unavailable";
-        document.getElementById("forecast").textContent = "Forecast unavailable";
+        const forecastEl = document.getElementById("forecast");
+        if (forecastEl) {
+            forecastEl.textContent = "Forecast unavailable";
+        }
     }
 }
 
